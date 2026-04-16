@@ -1,0 +1,57 @@
+.agent-list {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* 场景区域 */
+.agent-list__scene {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-bg);
+  border-bottom: var(--border-pixel);
+  min-height: 400px;
+}
+
+/* 办公室背景图 */
+.agent-list__office-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url('/assets/sprites/office-bg.svg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.6;
+  image-rendering: pixelated;
+}
+
+/* 空状态 */
+.agent-list__empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.agent-list__empty .pixel-text {
+  color: var(--color-text-dim);
+  font-size: 0.75rem;
+}
+
+/* 底部工具栏 */
+.agent-list__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-sm);
+  background-color: var(--color-surface);
+  border-top: var(--border-pixel);
+}
+
+.agent-list__toolbar .pixel-text {
+  font-size: 0.65rem;
+  color: var(--color-text-dim);
+}

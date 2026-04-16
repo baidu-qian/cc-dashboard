@@ -1,0 +1,11 @@
+.agent-sprite {
+  display: inline-block;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.agent-sprite img {
+  display: block;
+  image-rendering: pixelated;
+  -webkit-user-drag: none;
+}

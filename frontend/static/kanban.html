@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CC-Dashboard 任务看板</title>
+    <style>
+        @font-face {
+            font-family: 'ArkPixel';
+            src: url('/static/fonts/ark-pixel-12px-proportional-zh_cn.ttf.woff2') format('woff2');
+            font-weight: normal;
+            font-style: normal;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #1a1a2e;
+            font-family: 'ArkPixel', 'Courier New', monospace;
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-size: 14px;
+        }
+        /* === Navigation === */
+        .nav-bar {
+            position: sticky; top: 0; z-index: 100;
+            display: flex; align-items: center; justify-content: space-between;
+            background: #0f0f23; border-bottom: 2px solid #00ff88;
+            padding: 8px 16px; gap: 12px;
+        }
+        .nav-left a {
+            color: #00ff88; text-decoration: none;
+            border: 2px solid #00ff88; padding: 4px 12px;
+            transition: background .15s;
+        }
+        .nav-left a:hover { background: rgba(0,255,136,0.15); }
+        .nav-title {
+            color: #00ff88; font-size: 16px;
+            text-shadow: 0 0 8px rgba(0,255,136,0.4);
+            white-space: nowrap;
+        }
+        .nav-right { display: flex; align-items: center; gap: 12px; }
+        .btn-create {
+            background: rgba(0,255,136,0.1); color: #00ff88;
+            border: 2px solid #00ff88; padding: 4px 14px;
+            font-family: inherit; font-size: 13px; cursor: pointer;
+            transition: background .15s;
+        }
+        .btn-create:hover { background: rgba(0,255,136,0.25); }
+        #hud-panel {
+            background: rgba(0,0,0,0.7); color: #00ff88;
+            border: 2px solid #00ff88; padding: 6px 10px;
+            font-size: 13px; line-height: 1.6;
+        }
+        /* === Kanban Layout === */
+        .kanban-wrap {
+            display: flex; height: calc(100vh - 48px);
+            overflow: hidden;
+        }
+        .col-staff {
+            width: 200px; min-width: 200px;
+            background: #0f0f23; border-right: 2px solid #333;
+            overflow-y: auto; padding: 8px;
+        }
+        .col-staff h3 {
+            color: #00ff88; font-size: 14px;
+            margin-bottom: 8px; padding-bottom: 4px;
+            border-bottom: 2px solid #333;
+        }
+        .col-task {
+            flex: 1; display: flex; flex-direction: column;
+            border-right: 2px solid #333; overflow: hidden;
+        }
+        .col-task:last-child { border-right: none; }
+        .col-header {
+            padding: 8px 12px; font-size: 14px;
+            color: #00ff88; background: #0f0f23;
+            border-bottom: 2px solid #333;
+            display: flex; align-items: center; gap: 8px;
+            flex-shrink: 0;
+        }
+        .col-header .count {
+            background: #16213e; border: 2px solid #00ff88;
+            padding: 0 6px; font-size: 12px; color: #00ff88;
+        }
+        .col-body {
+            flex: 1; overflow-y: auto; padding: 8px;
+            min-height: 60px;
+        }
+        .col-body.drag-over { background: rgba(0,255,136,0.05); }
+        .empty-hint {
+            color: #555; text-align: center; padding: 20px 8px;
+            font-size: 13px;
+        }
+        /* === Agent Card === */
+        .agent-card {
+            background: #16213e; border: 2px solid #333;
+            padding: 8px 10px; margin-bottom: 6px;
+            cursor: pointer; transition: border-color .15s;
+            user-select: none;
+        }
+        .agent-card:hover { border-color: #00ff88; }
+        .agent-card.dragging { opacity: 0.4; }
+        .card-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+        .status-tag {
+            display: inline-block; padding: 1px 6px;
+            font-size: 11px; border: 1px solid; flex-shrink: 0;
+        }
+        .status-tag.idle { color: #888; border-color: #888; }
+        .status-tag.writing { color: #4fc3f7; border-color: #4fc3f7; }
+        .status-tag.executing { color: #00ff88; border-color: #00ff88; }
+        .status-tag.researching { color: #ab47bc; border-color: #ab47bc; }
+        .status-tag.syncing { color: #ffa726; border-color: #ffa726; }
+        .status-tag.error { color: #ff4444; border-color: #ff4444; }
+        .card-name {
+            color: #e0e0e0; font-size: 13px;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .card-summary {
+            color: #888; font-size: 12px;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            margin-bottom: 3px;
+        }
+        .card-sub { color: #666; font-size: 11px; }
+        .card-action { color: #00ff88; font-size: 11px; margin-top: 4px; }
+        .card-destroy {
+            color: #ff4444; font-size: 11px; margin-top: 2px; cursor: pointer;
+            border: 1px solid #ff4444; background: rgba(255,68,68,0.1); padding: 1px 6px;
+            display: inline-block;
+        }
+        .card-destroy:hover { background: rgba(255,68,68,0.3); }
+        /* === Staff mini card === */
+        .staff-card {
+            background: #16213e; border: 2px solid #333;
+            padding: 6px 8px; margin-bottom: 4px;
+            display: flex; align-items: center; gap: 6px;
+            cursor: pointer; transition: border-color .15s;
+        }
+        .staff-card:hover { border-color: #00ff88; }
+        .staff-card .staff-dot { width: 8px; height: 8px; flex-shrink: 0; }
+        .staff-card .staff-name {
+            font-size: 12px; overflow: hidden;
+            text-overflow: ellipsis; white-space: nowrap;
+        }
+        /* === Context Panel === */
+        .ctx-overlay {
+            position: fixed; inset: 0; z-index: 200;
+            background: rgba(0,0,0,0.5); display: none;
+        }
+        .ctx-overlay.open { display: block; }
+        .ctx-panel {
+            position: fixed; top: 0; right: 0; z-index: 201;
+            width: 40%; min-width: 400px; height: 100vh;
+            background: #0f0f23; border-left: 2px solid #00ff88;
+            transform: translateX(100%);
+            transition: transform .25s ease;
+            display: flex; flex-direction: column;
+        }
+        .ctx-panel.open { transform: translateX(0); }
+        .ctx-header {
+            padding: 12px 16px; display: flex;
+            align-items: center; justify-content: space-between;
+            border-bottom: 2px solid #333; flex-shrink: 0;
+        }
+        .ctx-header h3 { color: #00ff88; font-size: 15px; }
+        .ctx-close {
+            background: none; border: 2px solid #ff4444;
+            color: #ff4444; padding: 2px 8px;
+            font-family: inherit; font-size: 13px; cursor: pointer;
+        }
+        .ctx-close:hover { background: rgba(255,68,68,0.15); }
+        .ctx-info {
+            padding: 12px 16px; border-bottom: 2px solid #333;
+            flex-shrink: 0; font-size: 13px; line-height: 1.8;
+        }
+        .ctx-info .label { color: #888; }
+        .ctx-info .value { color: #e0e0e0; word-break: break-all; }
+        .ctx-messages-title {
+            padding: 8px 16px; color: #00ff88; font-size: 13px;
+            border-bottom: 2px solid #333; flex-shrink: 0;
+        }
+        .ctx-messages {
+            flex: 1; overflow-y: auto; padding: 8px 16px;
+            display: flex; flex-direction: column; gap: 6px;
+            outline: none;
+        }
+        .ctx-messages:focus {
+            outline: none;
+        }
+        .msg-bubble {
+            padding: 6px 10px; font-size: 12px;
+            border: 2px solid #333; max-width: 90%;
+            word-break: break-word;
+        }
+        .msg-bubble.user {
+            background: #16213e; border-color: #4fc3f7; align-self: flex-end;
+        }
+        .msg-bubble.assistant {
+            background: #1a2a1a; border-color: #00ff88; align-self: flex-start;
+        }
+        .msg-role { font-size: 10px; color: #888; margin-bottom: 2px; }
+        .ctx-input-area {
+            padding: 8px 16px; border-top: 2px solid #333;
+            display: flex; gap: 8px; flex-shrink: 0;
+        }
+        .ctx-input-area input {
+            flex: 1; background: #16213e; border: 2px solid #333;
+            color: #e0e0e0; padding: 6px 10px;
+            font-family: inherit; font-size: 13px; outline: none;
+        }
+        .ctx-input-area input:focus { border-color: #00ff88; }
+        .ctx-input-area button {
+            background: rgba(0,255,136,0.1); color: #00ff88;
+            border: 2px solid #00ff88; padding: 6px 14px;
+            font-family: inherit; font-size: 13px; cursor: pointer;
+        }
+        .ctx-input-area button:hover { background: rgba(0,255,136,0.25); }
+        /* === Modal === */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 300;
+            background: rgba(0,0,0,0.6); display: none;
+            align-items: center; justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: #0f0f23; border: 2px solid #00ff88;
+            padding: 20px 24px; width: 420px; max-width: 90vw;
+        }
+        .modal-box h3 { color: #00ff88; font-size: 15px; margin-bottom: 16px; }
+        .modal-field { margin-bottom: 12px; }
+        .modal-field label {
+            display: block; color: #888; font-size: 12px; margin-bottom: 4px;
+        }
+        .modal-field input, .modal-field textarea {
+            width: 100%; background: #16213e; border: 2px solid #333;
+            color: #e0e0e0; padding: 6px 10px;
+            font-family: inherit; font-size: 13px; outline: none;
+        }
+        .modal-field input:focus, .modal-field textarea:focus { border-color: #00ff88; }
+        .modal-field textarea { height: 80px; resize: vertical; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+        .modal-actions button {
+            font-family: inherit; font-size: 13px; cursor: pointer;
+            border: 2px solid; padding: 6px 16px;
+        }
+        .btn-cancel { background: none; color: #888; border-color: #555; }
+        .btn-cancel:hover { background: rgba(255,255,255,0.05); }
+        .btn-submit { background: rgba(0,255,136,0.1); color: #00ff88; border-color: #00ff88; }
+        .btn-submit:hover { background: rgba(0,255,136,0.25); }
+        /* === Responsive === */
+        @media (max-width: 900px) {
+            .kanban-wrap { flex-direction: column; height: auto; }
+            .col-staff {
+                width: 100%; min-width: 0; max-height: 150px;
+                border-right: none; border-bottom: 2px solid #333;
+                display: flex; flex-wrap: wrap; gap: 4px;
+                align-items: flex-start;
+            }
+            .col-staff h3 { width: 100%; }
+            .col-task { border-right: none; border-bottom: 2px solid #333; min-height: 120px; }
+            .ctx-panel { width: 100%; min-width: 0; }
+            .nav-title { font-size: 13px; }
+        }
+        /* === Scrollbar === */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f0f23; }
+        ::-webkit-scrollbar-thumb { background: #333; border: 1px solid #555; }
+        ::-webkit-scrollbar-thumb:hover { background: #444; }
+        .tmux-hint { margin-top: 8px; padding-top: 8px; border-top: 1px solid #333; }
+        .tmux-session { color: #00ff88; font-weight: bold; }
+        .history-output {
+            background: #0d0d1a; border: 1px solid #333; border-radius: 4px;
+            padding: 8px 10px; font-size: 11px; line-height: 1.4;
+            white-space: pre-wrap; word-break: break-word;
+            max-height: 350px; overflow-y: auto; color: #c0c0c0;
+            margin-bottom: 8px; outline: none;
+        }
+        .history-output:focus {
+            border-color: #00ff88;
+        }
+        .history-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 4px 0; margin-bottom: 6px; border-bottom: 1px solid #333;
+        }
+        .history-bar span { font-size: 11px; color: #888; }
+        .tmux-connect { padding: 12px; background: rgba(0,255,136,0.05); border: 1px solid #00ff88; border-radius: 4px; }
+        .tmux-cmd-title { color: #00ff88; margin-bottom: 8px; font-size: 13px; }
+        .tmux-cmd-box {
+            background: #0a0a1a; color: #e0e0e0; padding: 8px 12px;
+            border-radius: 4px; font-family: monospace; font-size: 12px;
+            word-break: break-all; margin-bottom: 8px; border: 1px solid #333;
+        }
+        .tmux-copy-btn {
+            background: rgba(0,255,136,0.15); color: #00ff88;
+            border: 1px solid #00ff88; padding: 4px 12px;
+            font-family: inherit; font-size: 12px; cursor: pointer;
+            border-radius: 3px; margin-bottom: 8px;
+        }
+        .tmux-copy-btn:hover { background: rgba(0,255,136,0.3); }
+        .tmux-hint-text { color: #888; font-size: 11px; margin-top: 4px; }
+        .process-info-detail { padding: 12px; }
+        .detail-title { color: #00ff88; margin-bottom: 8px; font-size: 13px; }
+        .detail-cmd {
+            background: #0a0a1a; color: #e0e0e0; padding: 8px 12px;
+            border-radius: 4px; font-family: monospace; font-size: 11px;
+            word-break: break-all; margin-bottom: 8px; border: 1px solid #333;
+            max-height: 150px; overflow-y: auto;
+        }
+        #terminal-overlay { display:none; }
+        #terminal-overlay.open { display:flex !important; }
+        .xterm { position:absolute; top:0; left:0; right:0; bottom:0; padding:0; }
+        .xterm-viewport { overflow-y: auto !important; }
+        .tmux-open-btn {
+            background: rgba(0,255,136,0.2); color: #00ff88;
+            border: 2px solid #00ff88; padding: 8px 20px;
+            font-family: inherit; font-size: 14px; cursor: pointer;
+            border-radius: 4px; display: block; width: 100%;
+            margin: 8px 0; text-align: center;
+        }
+        .tmux-open-btn:hover { background: rgba(0,255,136,0.35); }
+        .agent-ctx-menu {
+            position: fixed; z-index: 500; background: #0f0f23;
+            border: 2px solid #00ff88; min-width: 160px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+        }
+        .agent-ctx-menu-item {
+            padding: 8px 14px; font-size: 12px; cursor: pointer;
+            color: #e0e0e0; border-bottom: 1px solid #333;
+            transition: background .1s;
+        }
+        .agent-ctx-menu-item:hover { background: rgba(0,255,136,0.15); }
+        .agent-ctx-menu-item.danger { color: #ff4444; }
+        .agent-ctx-menu-item.danger:hover { background: rgba(255,68,68,0.15); }
+    </style>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css">
+    <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav-bar">
+        <div class="nav-left">
+            <a href="/">&#8592; 办公室</a>
+        </div>
+        <div class="nav-title">CC-Dashboard 任务看板</div>
+        <div class="nav-right">
+            <button class="btn-create" id="btn-new-claude">+ 新建 Claude</button>
+            <div id="hud-panel">
+                <div id="hud-time">--:--:--</div>
+                <div id="hud-agents">活跃: -/-</div>
+                <div id="hud-tokens">Tokens: -- | 费用: --</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Kanban Board -->
+    <div class="kanban-wrap">
+        <div class="col-staff">
+            <h3>&#128100; 员工列表</h3>
+            <div id="staff-list"></div>
+        </div>
+        <div class="col-task" data-status="backlog">
+            <div class="col-header">
+                &#128220; Backlog <span class="count" id="count-backlog">0</span>
+            </div>
+            <div class="col-body" id="col-backlog" data-status="backlog">
+                <div class="empty-hint">暂无任务</div>
+            </div>
+        </div>
+        <div class="col-task" data-status="in_progress">
+            <div class="col-header">
+                &#9889; 进行中 <span class="count" id="count-in_progress">0</span>
+            </div>
+            <div class="col-body" id="col-in_progress" data-status="in_progress">
+                <div class="empty-hint">暂无任务</div>
+            </div>
+        </div>
+        <div class="col-task" data-status="needs_input">
+            <div class="col-header">
+                &#10067; 需要输入 <span class="count" id="count-needs_input">0</span>
+            </div>
+            <div class="col-body" id="col-needs_input" data-status="needs_input">
+                <div class="empty-hint">暂无任务</div>
+            </div>
+        </div>
+        <div class="col-task" data-status="complete">
+            <div class="col-header">
+                &#10003; 已完成 <span class="count" id="count-complete">0</span>
+            </div>
+            <div class="col-body" id="col-complete" data-status="complete">
+                <div class="empty-hint">暂无任务</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Context Panel -->
+    <div class="ctx-overlay" id="ctx-overlay"></div>
+    <div class="ctx-panel" id="ctx-panel">
+        <div class="ctx-header">
+            <h3 id="ctx-title">Agent 详情</h3>
+            <button class="ctx-close" id="ctx-close">X</button>
+        </div>
+        <div class="ctx-info" id="ctx-info"></div>
+        <div class="ctx-messages-title">&#128172; 消息历史</div>
+        <div class="ctx-messages" id="ctx-messages">
+            <div class="empty-hint">点击卡片查看详情</div>
+        </div>
+        <div class="ctx-input-area">
+            <input type="text" id="ctx-input" placeholder="输入消息..." />
+            <button id="ctx-send">发送</button>
+        </div>
+    </div>
+
+    <!-- Modal: New Claude -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-box">
+            <h3>&#10010; 新建 Claude 进程</h3>
+            <div class="modal-field">
+                <label>名称</label>
+                <input type="text" id="modal-name" placeholder="Claude Code #1" />
+            </div>
+            <div class="modal-field">
+                <label>工作目录</label>
+                <input type="text" id="modal-dir" placeholder="/path/to/project" />
+            </div>
+            <div class="modal-field">
+                <label>系统提示词</label>
+                <textarea id="modal-prompt"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="modal-cancel">取消</button>
+                <button class="btn-submit" id="modal-submit">创建</button>
+            </div>
+        </div>
+    </div>
+
+<!-- Full-screen Terminal Overlay -->
+<div id="terminal-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:#000; z-index:9999; flex-direction:column;">
+    <div id="terminal-header" style="display:flex; justify-content:space-between; align-items:center; padding:6px 12px; background:#0f0f23; border-bottom:2px solid #00ff88; flex-shrink:0;">
+        <span id="terminal-title" style="color:#00ff88; font-family:ArkPixel,monospace; font-size:13px;">终端</span>
+        <div style="display:flex; gap:8px;">
+            <button id="terminal-reconnect" style="background:rgba(0,255,136,0.1); color:#00ff88; border:1px solid #00ff88; padding:2px 10px; font-family:inherit; font-size:12px; cursor:pointer; display:none;">重连</button>
+            <button id="terminal-close" style="background:rgba(255,50,50,0.2); color:#ff6666; border:1px solid #ff6666; padding:2px 10px; font-family:inherit; font-size:12px; cursor:pointer;">关闭 [Esc]</button>
+        </div>
+    </div>
+    <div id="terminal-container" style="flex:1; min-height:0; width:100%;"></div>
+</div>
+<div id="agent-ctx-menu" class="agent-ctx-menu" style="display:none;"></div>
+
+<script>
+(function() {
+    'use strict';
+
+    var STATE_MAP = {
+        idle: '待命', writing: '编写中', researching: '研究中',
+        executing: '执行中', syncing: '同步中', error: '错误'
+    };
+    var STATUS_COLORS = {
+        idle: '#888', writing: '#4fc3f7', executing: '#00ff88',
+        researching: '#ab47bc', syncing: '#ffa726', error: '#ff4444'
+    };
+    var taskMap = {};
+    var TASK_MAP_KEY = 'kanban-task-map';
+    var savedStatusMap = loadSavedTaskMap();
+
+    var _serverUserData = { 'kanban-task-map': {}, 'hiddenGuestIds': [] };
+    function saveTaskMap() {
+        try {
+            var saved = {};
+            Object.keys(taskMap).forEach(function(id) {
+                saved[id] = { status: taskMap[id].status };
+            });
+            _serverUserData['kanban-task-map'] = saved;
+            // Save to server (merge with existing hiddenGuestIds)
+            fetch('/user-data', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(_serverUserData)
+            }).catch(function() {});
+        } catch (e) {}
+    }
+
+    function loadSavedTaskMap() {
+        return {}; // Will be populated by async load below
+    }
+    function loadTaskMapFromServer() {
+        fetch('/user-data').then(function(r) { return r.json(); }).then(function(data) {
+            _serverUserData = data;
+            if (data['kanban-task-map']) {
+                savedStatusMap = data['kanban-task-map'];
+                // Re-sync taskMap statuses
+                Object.keys(savedStatusMap).forEach(function(id) {
+                    if (taskMap[id]) {
+                        taskMap[id].status = savedStatusMap[id].status;
+                    }
+                });
+                renderColumns();
+            }
+        }).catch(function() {});
+    }
+    var currentAgentId = null;
+
+    // --- API helpers ---
+    function fetchAgents() {
+        return fetch('/agents?t=' + Date.now(), { cache: 'no-store' })
+            .then(function(r) { return r.json(); });
+    }
+    function fetchAgentContext(agentId) {
+        return fetch('/agents/' + encodeURIComponent(agentId) + '/context')
+            .then(function(r) { return r.json(); });
+    }
+    function sendChat(agentId, message) {
+        return fetch('/agents/' + encodeURIComponent(agentId) + '/send-input', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: message })
+        }).then(function(r) { return r.json(); });
+    }
+    function createClaude(name, workingDir, systemPrompt) {
+        return fetch('/processes/claude', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name: name, working_dir: workingDir, system_prompt: systemPrompt
+            })
+        }).then(function(r) { return r.json(); });
+    }
+    function fetchTokenStats() {
+        return fetch('/tokscale-stats?t=' + Date.now(), { cache: 'no-store' })
+            .then(function(r) { return r.json(); })
+            .catch(function() { return { total_tokens: '--', total_cost: '--' }; });
+    }
+
+    // --- Render helpers ---
+    function esc(s) {
+        var d = document.createElement('div');
+        d.textContent = s || '';
+        return d.innerHTML;
+    }
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function statusTagHTML(state) {
+        var label = STATE_MAP[state] || state || '未知';
+        var cls = STATE_MAP[state] ? state : 'idle';
+        return '<span class="status-tag ' + cls + '">' + label + '</span>';
+    }
+    function dotColor(state) { return STATUS_COLORS[state] || '#888'; }
+
+    function renderStaffList(agents) {
+        var el = document.getElementById('staff-list');
+        if (!agents.length) {
+            el.innerHTML = '<div class="empty-hint">无员工</div>';
+            return;
+        }
+        el.innerHTML = agents.map(function(a) {
+            return '<div class="staff-card" data-id="' + a.agentId + '">' +
+                '<span class="staff-dot" style="background:' + dotColor(a.state) + '"></span>' +
+                '<span class="staff-name">' + esc(a.name) + '</span></div>';
+        }).join('');
+    }
+
+    function ensureTaskEntry(agent) {
+        if (!taskMap[agent.agentId]) {
+            taskMap[agent.agentId] = {
+                agent: agent,
+                status: (savedStatusMap[agent.agentId] && savedStatusMap[agent.agentId].status) || guessTaskStatus(agent.state)
+            };
+        } else {
+            taskMap[agent.agentId].agent = agent;
+            // Auto-sync: if no manual override saved, update column based on current state
+            if (!savedStatusMap[agent.agentId]) {
+                taskMap[agent.agentId].status = guessTaskStatus(agent.state);
+            }
+        }
+    }
+    function guessTaskStatus(state) {
+        if (state === 'idle') return 'complete';
+        if (state === 'needs_input') return 'needs_input';
+        if (state === 'writing') return 'in_progress';
+        if (state === 'executing') return 'in_progress';
+        if (state === 'researching') return 'in_progress';
+        if (state === 'syncing') return 'in_progress';
+        if (state === 'error') return 'needs_input';
+        return 'in_progress';
+    }
+
+    function renderColumns() {
+        var cols = ['backlog', 'in_progress', 'needs_input', 'complete'];
+        cols.forEach(function(status) {
+            var body = document.getElementById('col-' + status);
+            if (!body) return;
+            var count = 0;
+            var html = '';
+            Object.keys(taskMap).forEach(function(id) {
+                var t = taskMap[id];
+                if (t.status !== status) return;
+                count++;
+                var a = t.agent;
+                if (!a) return;
+                var summary = (a.summary || '').substring(0, 80);
+                html += '<div class="agent-card" draggable="true" data-id="' + a.agentId + '">' +
+                    '<div class="card-top">' + statusTagHTML(a.state) +
+                    '<span class="card-name">' + esc(a.name) + '</span></div>' +
+                    '<div class="card-summary">简介: ' + esc(summary) + '</div>' +
+                    '<div class="card-sub">子任务: ' + (a.sub_agent_count || 0) + '</div>' +
+                    '<div style="display:flex;gap:8px;align-items:center;margin-top:4px;">' +
+                    '<span class="card-action">[查看上下文]</span>' +
+                    '<span class="card-destroy" data-action="destroy" data-id="' + a.agentId + '" data-name="' + esc(a.name) + '">[销毁]</span>' +
+                    '</div></div>';
+            });
+            if (!count) html = '<div class="empty-hint">暂无任务</div>';
+            body.innerHTML = html;
+            var countEl = document.getElementById('count-' + status);
+            if (countEl) countEl.textContent = count;
+        });
+    }
+
+    function refreshBoard() {
+        fetchAgents().then(function(agents) {
+            agents.forEach(ensureTaskEntry);
+            var ids = {};
+            agents.forEach(function(a) { ids[a.agentId] = true; });
+            Object.keys(taskMap).forEach(function(id) {
+                if (!ids[id]) delete taskMap[id];
+            });
+            renderStaffList(agents);
+            renderColumns();
+            updateHUDAgentStats(agents);
+        }).catch(function() {});
+    }
+
+    // --- HUD ---
+    function updateHUDTime() {
+        var now = new Date();
+        document.getElementById('hud-time').textContent =
+            pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+    }
+    function updateHUDAgentStats(agents) {
+        if (!agents) return;
+        var total = agents.length;
+        var active = agents.filter(function(a) {
+            return a.state && a.state !== 'idle';
+        }).length;
+        document.getElementById('hud-agents').textContent = '活跃: ' + active + '/' + total;
+    }
+    function formatNumber(n) {
+        if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+        if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+        return String(n);
+    }
+    function updateHUDTokens() {
+        fetchTokenStats().then(function(data) {
+            var tokens = (data.total_tokens != null && data.total_tokens > 0) ? formatNumber(data.total_tokens) : '--';
+            var cost = (data.total_cost != null && data.total_cost > 0) ? '$' + Number(data.total_cost).toFixed(2) : '--';
+            document.getElementById('hud-tokens').textContent =
+                'Tokens: ' + tokens + ' | 费用: ' + cost;
+        });
+    }
+
+    // --- Context Panel ---
+    function openContext(agentId) {
+        currentAgentId = agentId;
+        var task = taskMap[agentId];
+        if (!task) return;
+        var a = task.agent;
+        document.getElementById('ctx-title').textContent = a.name + ' - 详情';
+        document.getElementById('ctx-messages').innerHTML =
+            '<div class="empty-hint">加载中...</div>';
+
+        fetchAgentContext(agentId).then(function(ctx) {
+            var infoHtml =
+                '<div><span class="label">名称: </span><span class="value">' + esc(a.name) + '</span></div>' +
+                '<div><span class="label">状态: </span><span class="value">' + statusTagHTML(a.state) + '</span></div>' +
+                '<div><span class="label">PID: </span><span class="value">' + (ctx.pid || '--') + '</span></div>' +
+                '<div><span class="label">模型: </span><span class="value">' + esc(a.model_type || ctx.model_type || '默认') + '</span></div>' +
+                '<div><span class="label">工作目录: </span><span class="value">' + esc(ctx.working_dir || a.working_dir || '--') + '</span></div>' +
+                '<div><span class="label">CPU: </span><span class="value">' + (ctx.cpu || '--') + '%</span></div>' +
+                '<div><span class="label">内存: </span><span class="value">' + (ctx.rss ? Math.round(ctx.rss / 1024) + 'MB' : '--') + '</span></div>' +
+                '<div><span class="label">子任务: </span><span class="value">' + (a.sub_agent_count || 0) + '</span></div>';
+
+            if (ctx.tmux_session) {
+                infoHtml += '<div class="tmux-hint"><span class="label">终端会话: </span><span class="value tmux-session">' + esc(ctx.tmux_session) + '</span></div>';
+            }
+
+            document.getElementById('ctx-info').innerHTML = infoHtml;
+
+            // 显示消息历史
+            if (ctx.running === false) {
+                document.getElementById('ctx-messages').innerHTML = '<div class="empty-hint">进程已停止</div>';
+                return;
+            }
+
+            // 从 tmux 会话加载历史
+            document.getElementById('ctx-messages').innerHTML = '<div class="empty-hint">正在加载历史消息...</div>';
+
+            fetch('/agents/' + encodeURIComponent(agentId) + '/history')
+                .then(function(r) { return r.json(); })
+                .then(function(hist) {
+                    var msgHtml = '';
+
+                    if (hist.lines && hist.lines.length > 0) {
+                        msgHtml += '<div class="history-bar"><span>终端历史 (' + hist.total + ' 行)</span><span>' + esc(hist.session || '') + '</span></div>';
+                        msgHtml += '<div class="history-output" tabindex="0">' + esc(hist.lines.join('\n')) + '</div>';
+                    }
+
+                    // 保留"进入终端"按钮
+                    if (ctx.tmux_session) {
+                        msgHtml += '<div class="tmux-connect">' +
+                            '<button class="tmux-open-btn" data-session="' + esc(ctx.tmux_session) + '" data-name="' + esc(a.name) + '">进入终端</button>' +
+                            '</div>';
+                    } else if (!hist.lines || hist.lines.length === 0) {
+                        msgHtml += '<div class="empty-hint">暂无历史内容</div>';
+                    }
+
+                    document.getElementById('ctx-messages').innerHTML = msgHtml;
+                })
+                .catch(function() {
+                    var msgHtml = '';
+                    if (ctx.tmux_session) {
+                        msgHtml = '<div class="tmux-connect">' +
+                            '<button class="tmux-open-btn" data-session="' + esc(ctx.tmux_session) + '" data-name="' + esc(a.name) + '">进入终端</button>' +
+                            '</div>';
+                    } else {
+                        msgHtml = '<div class="empty-hint">无法加载历史</div>';
+                    }
+                    document.getElementById('ctx-messages').innerHTML = msgHtml;
+                });
+        }).catch(function() {
+            document.getElementById('ctx-info').innerHTML =
+                '<div><span class="label">名称: </span><span class="value">' + esc(a.name) + '</span></div>' +
+                '<div><span class="label">状态: </span><span class="value">' + (STATE_MAP[a.state] || a.state) + '</span></div>';
+            document.getElementById('ctx-messages').innerHTML =
+                '<div class="empty-hint">无法加载上下文</div>';
+        });
+
+        document.getElementById('ctx-overlay').classList.add('open');
+        document.getElementById('ctx-panel').classList.add('open');
+        // Focus history output for keyboard scrolling
+        setTimeout(function() {
+            var histEl = document.querySelector('#ctx-messages .history-output');
+            if (histEl) histEl.focus();
+        }, 500);
+        // Start polling history every 3s
+        clearInterval(historyPollTimer);
+        historyPollTimer = setInterval(function() { pollHistory(currentAgentId); }, 3000);
+    }
+    function closeContext() {
+        document.getElementById('ctx-overlay').classList.remove('open');
+        document.getElementById('ctx-panel').classList.remove('open');
+        clearInterval(historyPollTimer);
+        historyPollTimer = null;
+        currentAgentId = null;
+    }
+    var historyPollTimer = null;
+    function pollHistory(agentId) {
+        if (!agentId) return;
+        fetch('/agents/' + encodeURIComponent(agentId) + '/history')
+            .then(function(r) { return r.json(); })
+            .then(function(hist) {
+                if (hist.lines && hist.lines.length > 0) {
+                    var output = document.querySelector('#ctx-messages .history-output');
+                    if (output) {
+                        output.textContent = hist.lines.join('\n');
+                        output.scrollTop = output.scrollHeight;
+                    }
+                }
+            }).catch(function() {});
+    }
+    function appendMessage(role, text) {
+        var container = document.getElementById('ctx-messages');
+        var hint = container.querySelector('.empty-hint');
+        if (hint) hint.remove();
+        var label = role === 'user' ? 'You' : 'Assistant';
+        var div = document.createElement('div');
+        div.className = 'msg-bubble ' + role;
+        div.innerHTML = '<div class="msg-role">' + label + '</div>' + esc(text);
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+    function handleSendChat() {
+        if (!currentAgentId) return;
+        var input = document.getElementById('ctx-input');
+        var msg = input.value.trim();
+        if (!msg) return;
+        input.value = '';
+        // Show user message in panel
+        appendMessage('user', msg);
+        sendChat(currentAgentId, msg).then(function(data) {
+            if (data.success) {
+                // Reload history after a short delay to let tmux process
+                setTimeout(function() { pollHistory(currentAgentId); }, 1500);
+            } else {
+                appendMessage('assistant', '[发送失败] ' + (data.error || '未知错误'));
+            }
+        }).catch(function() {
+            appendMessage('assistant', '[发送失败]');
+        });
+    }
+
+    // --- Drag & Drop ---
+    function initDragDrop() {
+        document.addEventListener('dragstart', function(e) {
+            var card = e.target.closest('.agent-card');
+            if (!card) return;
+            e.dataTransfer.setData('text/plain', card.dataset.id);
+            e.dataTransfer.effectAllowed = 'move';
+            card.classList.add('dragging');
+        });
+        document.addEventListener('dragend', function(e) {
+            var card = e.target.closest('.agent-card');
+            if (card) card.classList.remove('dragging');
+            document.querySelectorAll('.col-body').forEach(function(c) {
+                c.classList.remove('drag-over');
+            });
+        });
+        document.addEventListener('dragover', function(e) {
+            var body = e.target.closest('.col-body');
+            if (!body) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            body.classList.add('drag-over');
+        });
+        document.addEventListener('dragleave', function(e) {
+            var body = e.target.closest('.col-body');
+            if (body) body.classList.remove('drag-over');
+        });
+        document.addEventListener('drop', function(e) {
+            var body = e.target.closest('.col-body');
+            if (!body) return;
+            e.preventDefault();
+            body.classList.remove('drag-over');
+            var agentId = e.dataTransfer.getData('text/plain');
+            var newStatus = body.dataset.status;
+            if (taskMap[agentId]) {
+                taskMap[agentId].status = newStatus;
+                renderColumns();
+                saveTaskMap();
+            }
+        });
+    }
+
+    // --- Event delegation: card clicks ---
+    function destroyAgent(agentId, name) {
+        if (!confirm('确定要销毁 ' + (name || agentId) + ' 吗？此操作不可恢复。')) return;
+        fetch('/processes/' + encodeURIComponent(agentId) + '/stop', {
+            method: 'POST'
+        }).then(function(r) { return r.json(); }).then(function(data) {
+            if (data.success || data.ok) {
+                delete taskMap[agentId];
+                saveTaskMap();
+                renderColumns();
+                refreshBoard();
+            } else {
+                alert('销毁失败: ' + (data.error || data.msg || '未知错误'));
+            }
+        }).catch(function() { alert('销毁失败: 网络错误'); });
+    }
+    document.addEventListener('click', function(e) {
+        var destroyBtn = e.target.closest('[data-action="destroy"]');
+        if (destroyBtn) {
+            e.stopPropagation();
+            destroyAgent(destroyBtn.dataset.id, destroyBtn.dataset.name);
+            return;
+        }
+        var card = e.target.closest('.agent-card');
+        if (card) { openContext(card.dataset.id); return; }
+        var staff = e.target.closest('.staff-card');
+        if (staff) {
+            var id = staff.dataset.id;
+            if (taskMap[id]) {
+                var colBody = document.getElementById('col-' + taskMap[id].status);
+                if (colBody) {
+                    var target = colBody.querySelector('[data-id="' + id + '"]');
+                    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+            openContext(id);
+        }
+    });
+
+    // --- Modal ---
+    function openModal() {
+        document.getElementById('modal-overlay').classList.add('open');
+        document.getElementById('modal-name').value = '';
+        document.getElementById('modal-dir').value = '';
+        document.getElementById('modal-prompt').value = '';
+        document.getElementById('modal-name').focus();
+    }
+    function closeModal() {
+        document.getElementById('modal-overlay').classList.remove('open');
+    }
+    function submitModal() {
+        var name = document.getElementById('modal-name').value.trim();
+        var dir = document.getElementById('modal-dir').value.trim();
+        var prompt = document.getElementById('modal-prompt').value.trim();
+        if (!dir) { alert('请输入工作目录'); return; }
+        if (!name) name = 'claude';
+        createClaude(name, dir, prompt).then(function(data) {
+            if (data.success) { closeModal(); setTimeout(refreshBoard, 1000); }
+            else { alert('创建失败: ' + (data.error || '未知错误')); }
+        }).catch(function() { alert('创建失败: 网络错误'); });
+    }
+
+    document.getElementById('btn-new-claude').addEventListener('click', openModal);
+    document.getElementById('modal-cancel').addEventListener('click', closeModal);
+    document.getElementById('modal-submit').addEventListener('click', submitModal);
+    document.getElementById('modal-overlay').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    // --- Context panel events ---
+    document.getElementById('ctx-close').addEventListener('click', closeContext);
+    document.getElementById('ctx-overlay').addEventListener('click', closeContext);
+    document.getElementById('ctx-send').addEventListener('click', handleSendChat);
+    document.getElementById('ctx-input').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') handleSendChat();
+    });
+
+    document.getElementById('ctx-messages').addEventListener('click', function(e) {
+        var btn = e.target.closest('.tmux-open-btn');
+        if (btn) {
+            openTerminal(btn.dataset.session, btn.dataset.name);
+        }
+    });
+
+    // Keyboard scrolling for history output in context panel
+    document.getElementById('ctx-messages').addEventListener('keydown', function(e) {
+        var output = e.target.closest('.history-output');
+        if (!output) return;
+        var scrollAmount = 40;
+        if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            output.scrollTop -= scrollAmount;
+        } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            output.scrollTop += scrollAmount;
+        } else if (e.key === 'PageUp') {
+            e.preventDefault();
+            output.scrollTop -= output.clientHeight;
+        } else if (e.key === 'PageDown') {
+            e.preventDefault();
+            output.scrollTop += output.clientHeight;
+        } else if (e.key === 'Home') {
+            e.preventDefault();
+            output.scrollTop = 0;
+        } else if (e.key === 'End') {
+            e.preventDefault();
+            output.scrollTop = output.scrollHeight;
+        }
+    });
+
+    // --- Terminal ---
+    var currentTerm = null;
+    var currentTermWs = null;
+
+    function openTerminal(sessionName, agentName) {
+        var overlay = document.getElementById('terminal-overlay');
+        var container = document.getElementById('terminal-container');
+        var title = document.getElementById('terminal-title');
+        var reconnectBtn = document.getElementById('terminal-reconnect');
+
+        // Clear previous terminal
+        container.innerHTML = '';
+        reconnectBtn.style.display = 'none';
+        title.textContent = (agentName || sessionName) + ' - 终端';
+
+        // Create xterm instance
+        var term = new Terminal({
+            cursorBlink: true,
+            fontSize: 16,
+            fontFamily: '"Courier New", "ArkPixel", monospace',
+            theme: {
+                background: '#0a0a1a',
+                foreground: '#e0e0e0',
+                cursor: '#00ff88',
+                selectionBackground: 'rgba(0,255,136,0.3)',
+                black: '#1a1a2e',
+                green: '#00ff88',
+                cyan: '#00ccff',
+            },
+            scrollback: 5000,
+            convertEol: true,
+        });
+
+        var fitAddon = new FitAddon.FitAddon();
+        term.loadAddon(fitAddon);
+        term.open(container);
+
+        currentTerm = term;
+
+        // Connect WebSocket
+        var wsUrl = 'ws://' + window.location.host + '/ws/terminal/' + sessionName;
+        var ws = new WebSocket(wsUrl);
+        ws.binaryType = 'arraybuffer';
+        currentTermWs = ws;
+
+        ws.onopen = function() {
+            term.writeln('\x1b[32m已连接到终端会话: ' + sessionName + '\x1b[0m');
+            reconnectBtn.style.display = 'none';
+            // Fit terminal and notify tmux of correct size after connection
+            setTimeout(function() {
+                fitAddon.fit();
+            }, 200);
+        };
+
+        ws.onmessage = function(e) {
+            if (e.data instanceof ArrayBuffer) {
+                term.write(new Uint8Array(e.data));
+            } else {
+                term.write(e.data);
+            }
+        };
+
+        ws.onclose = function() {
+            term.writeln('\x1b[31m连接已断开\x1b[0m');
+            reconnectBtn.style.display = 'inline-block';
+        };
+
+        ws.onerror = function() {
+            term.writeln('\x1b[31m连接错误\x1b[0m');
+            reconnectBtn.style.display = 'inline-block';
+        };
+
+        // Send keystrokes (but intercept scroll keys)
+        term.onData(function(data) {
+            if (ws.readyState === WebSocket.OPEN) {
+                var encoder = new TextEncoder();
+                ws.send(encoder.encode(data));
+            }
+        });
+
+        // Add keyboard scrolling for terminal
+        container.addEventListener('keydown', function(e) {
+            if (e.key === 'PageUp') {
+                e.preventDefault();
+                term.scrollLines(-term.rows);
+            } else if (e.key === 'PageDown') {
+                e.preventDefault();
+                term.scrollLines(term.rows);
+            } else if (e.key === 'ArrowUp' && e.shiftKey) {
+                e.preventDefault();
+                term.scrollLines(-3);
+            } else if (e.key === 'ArrowDown' && e.shiftKey) {
+                e.preventDefault();
+                term.scrollLines(3);
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                term.scrollToTop();
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                term.scrollToBottom();
+            }
+        });
+
+        // Handle resize
+        term.onResize(function(size) {
+            if (ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'resize', cols: size.cols, rows: size.rows }));
+            }
+        });
+
+        // Auto-fit on window resize
+        var resizeTimer = null;
+        var resizeHandler = function() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function() { fitAddon.fit(); }, 100);
+        };
+        window.addEventListener('resize', resizeHandler);
+
+        // Show overlay first, then fit after DOM renders
+        overlay.classList.add('open');
+        // Force fullscreen dimensions
+        overlay.style.width = '100%';
+        overlay.style.height = '100%';
+        // Ensure container takes full remaining height
+        var header = document.getElementById('terminal-header');
+        var headerH = header ? header.offsetHeight : 34;
+        container.style.height = (window.innerHeight - headerH) + 'px';
+        container.style.width = window.innerWidth + 'px';
+        // Multiple fit attempts to ensure proper sizing
+        requestAnimationFrame(function() { fitAddon.fit(); });
+        setTimeout(function() { fitAddon.fit(); }, 100);
+        setTimeout(function() { fitAddon.fit(); }, 300);
+        setTimeout(function() { fitAddon.fit(); }, 600);
+
+        // Reconnect button handler
+        reconnectBtn.onclick = function() {
+            openTerminal(sessionName, agentName);
+        };
+
+        // Close handler
+        var closeHandler = function() {
+            overlay.classList.remove('open');
+            window.removeEventListener('resize', resizeHandler);
+            if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) {
+                ws.close();
+            }
+            term.dispose();
+            currentTerm = null;
+            currentTermWs = null;
+        };
+
+        document.getElementById('terminal-close').onclick = closeHandler;
+
+        // Store cleanup for Escape key
+        overlay._closeHandler = closeHandler;
+    }
+
+    // Escape key to close terminal
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            var overlay = document.getElementById('terminal-overlay');
+            if (overlay.classList.contains('open') && overlay._closeHandler) {
+                overlay._closeHandler();
+            }
+        }
+    });
+
+    // --- Right-click context menu ---
+    var activeCtxMenuAgentId = null;
+    function showAgentContextMenu(e, agentId) {
+        e.preventDefault();
+        e.stopPropagation();
+        var task = taskMap[agentId];
+        if (!task) return;
+        var a = task.agent;
+        var menu = document.getElementById('agent-ctx-menu');
+        menu.innerHTML =
+            '<div class="agent-ctx-menu-item" data-action="detail">查看详情</div>' +
+            '<div class="agent-ctx-menu-item" data-action="terminal">进入终端</div>' +
+            '<div class="agent-ctx-menu-item" data-action="chat">发送消息</div>' +
+            '<div class="agent-ctx-menu-item danger" data-action="destroy">销毁</div>';
+        menu.style.display = 'block';
+        menu.style.left = e.clientX + 'px';
+        menu.style.top = e.clientY + 'px';
+        // Keep menu in viewport
+        var rect = menu.getBoundingClientRect();
+        if (rect.right > window.innerWidth) menu.style.left = (window.innerWidth - rect.width - 8) + 'px';
+        if (rect.bottom > window.innerHeight) menu.style.top = (window.innerHeight - rect.height - 8) + 'px';
+        activeCtxMenuAgentId = agentId;
+    }
+    function hideContextMenu() {
+        var menu = document.getElementById('agent-ctx-menu');
+        if (menu) menu.style.display = 'none';
+        activeCtxMenuAgentId = null;
+    }
+
+    // Right-click on agent cards
+    document.addEventListener('contextmenu', function(e) {
+        var card = e.target.closest('.agent-card');
+        if (card) {
+            showAgentContextMenu(e, card.dataset.id);
+        }
+    });
+
+    // Context menu item click
+    document.addEventListener('click', function(e) {
+        var item = e.target.closest('.agent-ctx-menu-item');
+        if (item) {
+            var action = item.dataset.action;
+            var agentId = activeCtxMenuAgentId;
+            hideContextMenu();
+            if (!agentId) return;
+            if (action === 'detail') openContext(agentId);
+            else if (action === 'chat') {
+                openContext(agentId);
+                setTimeout(function() { document.getElementById('ctx-input').focus(); }, 300);
+            }
+            else if (action === 'terminal') {
+                var t = taskMap[agentId];
+                if (t && t.agent) {
+                    fetchAgentContext(agentId).then(function(ctx) {
+                        if (ctx.tmux_session) openTerminal(ctx.tmux_session, t.agent.name);
+                        else alert('该 Agent 没有终端会话');
+                    });
+                }
+            }
+            else if (action === 'destroy') {
+                var t2 = taskMap[agentId];
+                destroyAgent(agentId, t2 && t2.agent ? t2.agent.name : agentId);
+            }
+        } else {
+            hideContextMenu();
+        }
+    });
+
+    // --- Init ---
+    loadTaskMapFromServer();
+    refreshBoard();
+    initDragDrop();
+    updateHUDTime();
+    updateHUDTokens();
+    setInterval(updateHUDTime, 1000);
+    setInterval(updateHUDTokens, 5000);
+    setInterval(refreshBoard, 3000);
+})();
+</script>
+</body>
+</html>

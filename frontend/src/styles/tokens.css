@@ -1,0 +1,49 @@
+:root {
+  /* Pixel art color palette */
+  --color-bg: #1a1c2c;
+  --color-surface: #263238;
+  --color-surface-hover: #333c43;
+  --color-text: #f4f4f4;
+  --color-text-dim: #94a3b8;
+  --color-accent: #41a6f6;
+  --color-accent-hover: #5bb8ff;
+  --color-success: #73ef9a;
+  --color-warning: #f7c65e;
+  --color-error: #e43b44;
+  --color-idle: #a8a8a8;
+
+  /* Pixel font */
+  --font-pixel: 'Silkscreen', 'Press Start 2P', monospace;
+
+  /* Pixel border */
+  --border-pixel: 2px solid #566c86;
+  --border-pixel-accent: 2px solid #41a6f6;
+
+  /* Sprite animation */
+  --sprite-frame-duration: 150ms;
+
+  /* Sprite dimensions */
+  --sprite-width: 32px;
+  --sprite-height: 32px;
+  --sprite-scale: 2;
+
+  /* Zone backgrounds */
+  --zone-desk: #2d4a3e;
+  --zone-meeting: #3a2d4a;
+  --zone-break: #4a3d2d;
+
+  /* Bubble styles */
+  --bubble-bg: rgba(26, 28, 44, 0.9);
+  --bubble-border: #566c86;
+  --bubble-font-size: 0.75rem;
+
+  /* Pixel shadow */
+  --shadow-pixel: 4px 4px 0px rgba(0, 0, 0, 0.3);
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+}

@@ -1,0 +1,136 @@
+.pixel-character {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  z-index: 10;
+  transition: transform 0.2s;
+}
+
+.pixel-character:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+  z-index: 20;
+}
+
+.pixel-character:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+/* 像素小人 sprite 容器 */
+.pixel-character__sprite {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: pc-float 2s ease-in-out infinite;
+}
+
+@keyframes pc-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* 像素角色 - 用 box-shadow 绘制 16x16 像素画 */
+.pixel-char {
+  width: 4px;
+  height: 4px;
+  background: transparent;
+  box-shadow:
+    /* 头部 - 皮肤色 */
+    4px 0 0 #f4c999, 8px 0 0 #f4c999,
+    0 4px 0 #f4c999, 4px 4px 0 #f4c999, 8px 4px 0 #f4c999, 12px 4px 0 #f4c999,
+    0 8px 0 #f4c999, 4px 8px 0 #333, 8px 8px 0 #333, 12px 8px 0 #f4c999,
+    /* 身体 - 用 var 区分颜色 */
+    4px 12px 0 var(--char-color, #41a6f6), 8px 12px 0 var(--char-color, #41a6f6),
+    0 16px 0 var(--char-color, #41a6f6), 4px 16px 0 var(--char-color, #41a6f6), 8px 16px 0 var(--char-color, #41a6f6), 12px 16px 0 var(--char-color, #41a6f6),
+    0 20px 0 var(--char-color, #41a6f6), 4px 20px 0 var(--char-color, #41a6f6), 8px 20px 0 var(--char-color, #41a6f6), 12px 20px 0 var(--char-color, #41a6f6),
+    /* 手臂 */
+    -4px 16px 0 #f4c999, -4px 20px 0 #f4c999,
+    16px 16px 0 #f4c999, 16px 20px 0 #f4c999,
+    /* 腿 */
+    0 24px 0 #566c86, 4px 24px 0 #566c86,
+    8px 24px 0 #566c86, 12px 24px 0 #566c86,
+    0 28px 0 #3a3a5c, 4px 28px 0 #3a3a5c,
+    8px 28px 0 #3a3a5c, 12px 28px 0 #3a3a5c;
+  image-rendering: pixelated;
+  transform: scale(2);
+  margin-bottom: 4px;
+}
+
+/* 工具名标签 */
+.pixel-character__label {
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  color: var(--color-text);
+  background-color: rgba(0, 0, 0, 0.6);
+  padding: 1px 4px;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+/* 状态指示灯 */
+.pixel-character__status {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid #000;
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+.pixel-character__status--running {
+  background-color: var(--color-success);
+  box-shadow: 0 0 4px var(--color-success);
+}
+
+.pixel-character__status--stopped {
+  background-color: var(--color-error);
+}
+
+/* 卡通气泡 */
+.pixel-character__bubble {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #fff;
+  border: 2px solid #000;
+  padding: 4px 8px;
+  white-space: nowrap;
+  z-index: 30;
+  transition: opacity 0.3s ease;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+}
+
+.pixel-character__bubble-text {
+  font-family: var(--font-pixel);
+  font-size: 0.6rem;
+  color: #000;
+  line-height: 1.4;
+}
+
+.pixel-character__bubble-tail {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #000;
+}
+
+/* 气泡尾巴内部白色三角 */
+.pixel-character__bubble-tail::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: -4px;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 6px solid #fff;
+}

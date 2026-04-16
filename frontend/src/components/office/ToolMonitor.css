@@ -1,0 +1,120 @@
+.tool-monitor {
+  padding: var(--space-md);
+  border-bottom: var(--border-pixel);
+}
+
+.tool-monitor__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-sm);
+}
+
+.tool-monitor__title {
+  font-family: var(--font-pixel);
+  font-size: 0.9rem;
+  color: var(--color-accent);
+}
+
+.tool-monitor__summary {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.tool-monitor__stat {
+  font-family: var(--font-pixel);
+  font-size: 0.65rem;
+  color: var(--color-text-dim);
+}
+
+.tool-monitor__empty {
+  color: var(--color-text-dim);
+  font-size: 0.75rem;
+  text-align: center;
+  padding: var(--space-sm);
+}
+
+.tool-monitor__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-sm);
+}
+
+.tool-card {
+  background-color: var(--color-surface);
+  border: var(--border-pixel);
+  padding: var(--space-sm);
+  box-shadow: var(--shadow-pixel);
+}
+
+.tool-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-sm);
+}
+
+.tool-card__indicator {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--color-text-dim);
+}
+
+.tool-card__indicator--running {
+  background-color: var(--color-success);
+  border-color: var(--color-success);
+  box-shadow: 0 0 4px var(--color-success);
+}
+
+.tool-card__indicator--stopped {
+  background-color: var(--color-error);
+}
+
+.tool-card__name {
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  color: var(--color-text);
+  flex: 1;
+}
+
+.tool-card__type {
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  padding: 1px 4px;
+  border: 1px solid var(--color-text-dim);
+  color: var(--color-text-dim);
+}
+
+.tool-card__type--cli {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.tool-card__type--ide {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.tool-card__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px var(--space-sm);
+}
+
+.tool-card__stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tool-card__label {
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  color: var(--color-text-dim);
+}
+
+.tool-card__value {
+  font-family: var(--font-pixel);
+  font-size: 0.6rem;
+  color: var(--color-text);
+}

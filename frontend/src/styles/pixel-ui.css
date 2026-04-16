@@ -1,0 +1,133 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-pixel);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.6;
+  image-rendering: pixelated;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  padding: var(--space-md);
+  border-bottom: var(--border-pixel);
+  background-color: var(--color-surface);
+}
+
+.app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+}
+
+.pixel-title {
+  font-size: 1.5rem;
+  color: var(--color-accent);
+  letter-spacing: 2px;
+}
+
+.pixel-text {
+  font-size: 1rem;
+  color: var(--color-text-dim);
+}
+
+.pixel-input {
+  flex: 1;
+  padding: var(--space-sm);
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  border: var(--border-pixel);
+  outline: none;
+}
+
+.pixel-input:focus {
+  border-color: var(--color-accent);
+}
+
+.pixel-btn {
+  padding: var(--space-sm) var(--space-md);
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  border: var(--border-pixel);
+  cursor: pointer;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.pixel-btn--primary {
+  background-color: var(--color-accent);
+  color: var(--color-bg);
+  border-color: var(--color-accent-hover);
+}
+
+.pixel-btn:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.pixel-btn--primary:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.pixel-btn--small {
+  padding: var(--space-xs) var(--space-sm);
+  font-size: 0.65rem;
+}
+
+/* Tab navigation */
+.tab-nav {
+  display: flex;
+  gap: 0;
+  margin-left: var(--space-lg);
+}
+
+.tab-btn {
+  padding: var(--space-sm) var(--space-lg);
+  font-family: var(--font-pixel);
+  font-size: 0.8rem;
+  background-color: var(--color-surface);
+  color: var(--color-text-dim);
+  border: var(--border-pixel);
+  border-bottom: none;
+  cursor: pointer;
+  transition: background-color 0.1s;
+  position: relative;
+}
+
+.tab-btn:hover {
+  background-color: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.tab-btn.active {
+  background-color: var(--color-bg);
+  color: var(--color-accent);
+  border-bottom: 2px solid var(--color-bg);
+  z-index: 1;
+}
+
+.panel-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  background-color: var(--color-surface);
+  border-left: var(--border-pixel);
+}
+
+.panel-placeholder .pixel-text {
+  color: var(--color-text-dim);
+  font-size: 0.7rem;
+}

@@ -1,0 +1,98 @@
+.context-panel {
+  width: 320px;
+  min-width: 320px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  border-left: var(--border-pixel);
+  background-color: var(--color-surface);
+}
+
+.context-panel--empty {
+  align-items: center;
+  justify-content: center;
+}
+
+.context-panel__placeholder {
+  padding: var(--space-lg);
+  text-align: center;
+}
+
+.context-panel__header {
+  padding: var(--space-md);
+  border-bottom: var(--border-pixel);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.context-panel__title {
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  color: var(--color-accent);
+}
+
+.context-panel__status {
+  font-family: var(--font-pixel);
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border: 1px solid var(--color-text-dim);
+  text-transform: uppercase;
+}
+
+.context-panel__status--idle { color: var(--color-idle); border-color: var(--color-idle); }
+.context-panel__status--working { color: var(--color-accent); border-color: var(--color-accent); }
+.context-panel__status--waiting { color: var(--color-warning); border-color: var(--color-warning); }
+.context-panel__status--error { color: var(--color-error); border-color: var(--color-error); }
+.context-panel__status--stopped { color: var(--color-idle); border-color: var(--color-idle); }
+
+.context-panel__messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.context-panel__message {
+  padding: var(--space-sm);
+  border: 1px solid var(--border-pixel);
+  font-size: 0.8rem;
+}
+
+.context-panel__message--user {
+  background-color: rgba(65, 166, 246, 0.1);
+  border-color: var(--color-accent);
+}
+
+.context-panel__message--assistant {
+  background-color: rgba(115, 239, 154, 0.1);
+  border-color: var(--color-success);
+}
+
+.context-panel__message--system {
+  background-color: rgba(148, 163, 184, 0.1);
+  border-color: var(--color-text-dim);
+}
+
+.context-panel__message-role {
+  font-size: 0.6rem;
+  color: var(--color-text-dim);
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.context-panel__message-content {
+  color: var(--color-text);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.context-panel__input-area {
+  padding: var(--space-md);
+  border-top: var(--border-pixel);
+  display: flex;
+  gap: var(--space-sm);
+}

@@ -1,0 +1,28 @@
+.status-bubble {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bubble-bg);
+  border: 1px solid var(--bubble-border);
+  padding: 2px 8px;
+  font-family: var(--font-pixel);
+  font-size: var(--bubble-font-size);
+  color: var(--color-text);
+  white-space: nowrap;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 10;
+}
+
+.status-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 6px solid var(--bubble-border);
+}
