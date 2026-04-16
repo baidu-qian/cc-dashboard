@@ -8,11 +8,11 @@
 
 ### ピクセルオフィス
 
-![オフィス](screenshots/office.png)
+![オフィス](screenshots/office.jpg)
 
 ### タスクカンバン
 
-![カンバン](screenshots/kanban.png)
+![カンバン](screenshots/kanban.jpg)
 
 ## 機能
 

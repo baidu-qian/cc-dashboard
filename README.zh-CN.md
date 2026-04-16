@@ -8,11 +8,11 @@
 
 ### 像素办公室
 
-![办公室](screenshots/office.png)
+![办公室](screenshots/office.jpg)
 
 ### 任务看板
 
-![看板](screenshots/kanban.png)
+![看板](screenshots/kanban.jpg)
 
 ## 功能特性
 

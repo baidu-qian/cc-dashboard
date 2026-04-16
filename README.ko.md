@@ -8,11 +8,11 @@
 
 ### 픽셀 오피스
 
-![오피스](screenshots/office.png)
+![오피스](screenshots/office.jpg)
 
 ### 작업 칸반
 
-![칸반](screenshots/kanban.png)
+![칸반](screenshots/kanban.jpg)
 
 ## 기능
 

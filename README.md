@@ -8,11 +8,11 @@ Multi-model AI Agent scheduling and observation platform with a pixel-art office
 
 ### Pixel Office
 
-![Office](screenshots/office.png)
+![Office](screenshots/office.jpg)
 
 ### Task Kanban
 
-![Kanban](screenshots/kanban.png)
+![Kanban](screenshots/kanban.jpg)
 
 ## Features
 
